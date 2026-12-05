@@ -1,0 +1,44 @@
+passage_id,doc_type,title,content,translation
+P001,email,Quarterly Review Catering Request,"To: Greenleaf Catering <orders@greenleaf-catering.example>
+From: Hannah Sato <h.sato@northstar-tech.example>
+Subject: Lunch order for May 18 meeting
+
+Dear Greenleaf Team,
+
+We will host our quarterly product review on **May 18** at our Tokyo office and expect **24 attendees**.
+Could you provide the Executive Box Lunch set, including at least four vegetarian meals?
+Please deliver the order by **11:30 a.m.** so we can set up the conference room before noon.
+
+Best regards,
+Hannah Sato","宛先: Greenleaf Catering
+差出人: Hannah Sato
+件名: 5月18日会議の昼食注文
+
+Greenleaf 担当者様
+
+5月18日に東京オフィスで四半期製品レビューを開催し、24名の参加を予定しています。
+ベジタリアン対応4食以上を含む、エグゼクティブ弁当セットをお願いできますでしょうか。
+正午前に会議室を準備できるよう、午前11時30分までの配達をお願いいたします。
+
+よろしくお願いいたします。
+佐藤ハンナ"
+P002,table,Greenleaf Catering Price List,"| Plan | Minimum Order | Price per Person | Delivery Fee |
+| --- | --- | --- | --- |
+| Standard Lunch Box | 10 boxes | $14 | $20 |
+| Executive Box Lunch | 15 boxes | $22 | Free for 20+ boxes |
+| Sandwich Platter | 12 guests | $16 | $15 |
+
+*Note: Orders of 20 or more Executive Box Lunches receive complimentary delivery and a 10% corporate discount.*","プラン別料金表：
+- Standard Lunch Box: 最低10個、1人$14、配達料$20
+- Executive Box Lunch: 最低15個、1人$22、20個以上で配達料無料
+- Sandwich Platter: 最低12名、1人$16、配達料$15
+※Executive Box Lunchを20個以上ご注文の場合、配達無料かつ10%の法人割引が適用されます。"
+P003,notice,Building Power Maintenance Notice,"**Notice to All Tenants**
+
+The building management team will conduct scheduled electrical inspections this Saturday from 9:00 a.m. to 1:00 p.m.
+During this window, elevators and server-room backup outlets will remain operational, [1] standard office power outlets on floors 3 through 8 will be turned off.
+Please save all work and shut down desktop computers before leaving on Friday evening.","テナント各位
+
+今週土曜日の午前9時から午後1時まで、定期電気設備点検を実施します。
+点検中もエレベーターおよびサーバールームのバックアップ電源は稼働しますが、3階から8階の通常オフィス電源は停止します。
+金曜日の退社前に作業内容を保存し、デスクトップPCの電源をお切りください。"
