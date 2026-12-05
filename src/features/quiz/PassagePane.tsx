@@ -2,11 +2,13 @@ import { ChevronDown, ChevronUp, FileText, Languages, Sparkles } from 'lucide-re
 import { useMemo, useState } from 'react';
 import Markdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { SpeechButton } from '@/components/ui/SpeechButton';
 import {
   createRehypeHighlightEvidence,
   findEvidencePassageIds,
   getQuotesForPassage,
 } from '@/lib/highlightEvidence';
+import { stripMarkdownForSpeech } from '@/lib/speech';
 import type { DocType, EvidenceRef, Passage } from '@/types/domain';
 
 interface PassagePaneProps {
@@ -154,12 +156,22 @@ export function PassagePane({ passages, evidences, showEvidence }: PassagePanePr
           <span className="font-mono text-xs text-slate-400">{activePassage.passageId}</span>
         </div>
 
-        {showEvidence && evidencePassageIds.has(activePassage.passageId) && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-900">
-            <Sparkles className="h-3 w-3" aria-hidden="true" />
-            Evidence Highlighted
-          </span>
-        )}
+        <div className="flex items-center gap-2">
+          {showEvidence && evidencePassageIds.has(activePassage.passageId) && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-900">
+              <Sparkles className="h-3 w-3" aria-hidden="true" />
+              Evidence Highlighted
+            </span>
+          )}
+          {showEvidence && (
+            <SpeechButton
+              key={activePassage.passageId}
+              text={stripMarkdownForSpeech(activePassage.content)}
+              label="Read Passage"
+              showRateToggle={false}
+            />
+          )}
+        </div>
       </div>
 
       {/* MarkdownDocument */}

@@ -1,5 +1,6 @@
 import { BookOpen, Database, Home, Trophy } from 'lucide-react';
 import { NavLink, Outlet } from 'react-router-dom';
+import { PwaUpdateBanner } from '@/components/layout/PwaUpdateBanner';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Home', icon: Home, end: true },
@@ -11,6 +12,13 @@ const NAV_ITEMS = [
 export function AppShell() {
   return (
     <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-slate-900 focus:px-3 focus:py-2 focus:text-xs focus:font-semibold focus:text-white"
+      >
+        Skip to main content
+      </a>
+
       <header className="sticky top-0 z-10 border-b border-slate-200 bg-white/95 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
           <NavLink to="/" className="text-base font-bold tracking-tight text-slate-900">
@@ -39,9 +47,11 @@ export function AppShell() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-20 sm:pb-6">
+      <main id="main-content" className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-20 sm:pb-6">
         <Outlet />
       </main>
+
+      <PwaUpdateBanner />
 
       <nav
         aria-label="Mobile navigation"

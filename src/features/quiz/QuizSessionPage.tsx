@@ -10,6 +10,7 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ResponsiveSplit } from '@/components/layout/ResponsiveSplit';
+import { SpeechButton } from '@/components/ui/SpeechButton';
 import { db } from '@/db/database';
 import { bookmarkRepository } from '@/db/repositories';
 import { PassagePane } from '@/features/quiz/PassagePane';
@@ -19,6 +20,7 @@ import {
   parseQuizSearchParams,
 } from '@/features/quiz/quizQuery';
 import { formatDuration } from '@/lib/format';
+import { buildSpokenSentence, stopSpeech } from '@/lib/speech';
 import { getOverallQuestionIndex, useQuizStore } from '@/stores/useQuizStore';
 import { useSettingsStore } from '@/stores/useSettingsStore';
 import { CHOICE_KEYS, type ChoiceKey, type Question } from '@/types/domain';
@@ -207,6 +209,7 @@ export function QuizSessionPage() {
   };
 
   const handleNext = async () => {
+    stopSpeech();
     const completedSessionId = await nextQuestion();
     if (completedSessionId) {
       void navigate(`/result/${completedSessionId}`, { replace: true });
@@ -214,6 +217,7 @@ export function QuizSessionPage() {
   };
 
   const handleConfirmExit = async () => {
+    stopSpeech();
     await abandonSession();
     void navigate('/');
   };
@@ -380,27 +384,35 @@ export function QuizSessionPage() {
       {/* ExplanationPanel */}
       {currentAnswer && (
         <div className="mt-6 space-y-4 border-t border-slate-200 pt-5">
-          <div
-            className={`flex items-center gap-2 rounded-lg px-3.5 py-2.5 text-sm font-semibold ${
-              currentAnswer.isCorrect
-                ? 'bg-emerald-50 text-emerald-900'
-                : 'bg-rose-50 text-rose-900'
-            }`}
-          >
-            {currentAnswer.isCorrect ? (
-              <>
-                <CheckCircle2 className="h-5 w-5 text-emerald-600" aria-hidden="true" />
-                <span>Correct!</span>
-              </>
-            ) : (
-              <>
-                <XCircle className="h-5 w-5 text-rose-600" aria-hidden="true" />
-                <span>
-                  Incorrect — Correct answer:{' '}
-                  <strong>{currentQuestion.choices[currentQuestion.answer]}</strong>
-                </span>
-              </>
-            )}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div
+              className={`flex flex-1 items-center gap-2 rounded-lg px-3.5 py-2.5 text-sm font-semibold ${
+                currentAnswer.isCorrect
+                  ? 'bg-emerald-50 text-emerald-900'
+                  : 'bg-rose-50 text-rose-900'
+              }`}
+            >
+              {currentAnswer.isCorrect ? (
+                <>
+                  <CheckCircle2 className="h-5 w-5 text-emerald-600" aria-hidden="true" />
+                  <span>Correct!</span>
+                </>
+              ) : (
+                <>
+                  <XCircle className="h-5 w-5 text-rose-600" aria-hidden="true" />
+                  <span>
+                    Incorrect — Correct answer:{' '}
+                    <strong>{currentQuestion.choices[currentQuestion.answer]}</strong>
+                  </span>
+                </>
+              )}
+            </div>
+
+            <SpeechButton
+              key={currentQuestion.id}
+              text={buildSpokenSentence(currentQuestion)}
+              label="Listen"
+            />
           </div>
 
           {currentQuestion.translation && (
