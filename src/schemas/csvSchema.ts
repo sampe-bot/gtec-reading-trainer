@@ -62,7 +62,10 @@ export function parseEvidences(raw: string): EvidenceRef[] {
     .filter(Boolean)
     .map((item): EvidenceRef => {
       const m = item.match(/^([A-Za-z0-9_-]+)::([\s\S]+)$/);
-      return m ? { passageId: m[1], quote: m[2].trim() } : { quote: item };
+      if (m?.[1] !== undefined && m[2] !== undefined) {
+        return { passageId: m[1], quote: m[2].trim() };
+      }
+      return { quote: item };
     });
 }
 
