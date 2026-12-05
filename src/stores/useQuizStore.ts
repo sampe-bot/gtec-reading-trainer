@@ -37,6 +37,8 @@ interface QuizStoreState {
   category: string | undefined;
   units: QuizUnit[];
   currentUnitIndex: number;
+  currentQuestionIndex: number;
+  totalQuestions: number;
   /** questionId -> セッション開始時に固定された選択肢表示順（要素は元の ChoiceKey） */
   choiceOrders: Record<string, ChoiceKey[]>;
   /** questionId -> 解答結果（selectedKey は必ず元の ChoiceKey） */
@@ -47,7 +49,7 @@ interface QuizStoreState {
 
   startSession: (options: StartQuizSessionOptions) => Promise<string>;
   submitAnswer: (questionId: string, selectedKey: ChoiceKey) => Promise<void>;
-  nextUnit: () => Promise<string | null>;
+  nextQuestion: () => Promise<string | null>;
   abandonSession: () => Promise<void>;
   reset: () => void;
 }
@@ -61,12 +63,26 @@ const INITIAL_STATE = {
   category: undefined,
   units: [] as QuizUnit[],
   currentUnitIndex: 0,
+  currentQuestionIndex: 0,
+  totalQuestions: 0,
   choiceOrders: {} as Record<string, ChoiceKey[]>,
   answers: {} as Record<string, AnswerRecord>,
   startedAt: null,
   questionStartedAt: null,
   isSubmitting: false,
 };
+
+export function getOverallQuestionIndex(
+  units: readonly QuizUnit[],
+  currentUnitIndex: number,
+  currentQuestionIndex: number
+): number {
+  let offset = 0;
+  for (let i = 0; i < currentUnitIndex; i++) {
+    offset += units[i]?.questions.length ?? 0;
+  }
+  return offset + currentQuestionIndex;
+}
 
 export const useQuizStore = create<QuizStoreState>((set, get) => ({
   ...INITIAL_STATE,
@@ -105,6 +121,8 @@ export const useQuizStore = create<QuizStoreState>((set, get) => ({
       category: options.category,
       units,
       currentUnitIndex: 0,
+      currentQuestionIndex: 0,
+      totalQuestions,
       choiceOrders,
       answers: {},
       startedAt: now,
@@ -154,19 +172,34 @@ export const useQuizStore = create<QuizStoreState>((set, get) => ({
     }
   },
 
-  async nextUnit() {
+  async nextQuestion() {
     const state = get();
     if (state.status !== 'active' || !state.sessionId || state.isSubmitting) return null;
 
-    const nextIndex = state.currentUnitIndex + 1;
-    if (nextIndex < state.units.length) {
+    const currentUnit = state.units[state.currentUnitIndex];
+    const nextQIdx = state.currentQuestionIndex + 1;
+
+    // 1. 同一ユニット内に次の設問がある場合（長文ユニット内の移動）
+    if (currentUnit && nextQIdx < currentUnit.questions.length) {
       set({
-        currentUnitIndex: nextIndex,
+        currentQuestionIndex: nextQIdx,
         questionStartedAt: Date.now(),
       });
       return null;
     }
 
+    // 2. 次のユニットへ移動
+    const nextUIdx = state.currentUnitIndex + 1;
+    if (nextUIdx < state.units.length) {
+      set({
+        currentUnitIndex: nextUIdx,
+        currentQuestionIndex: 0,
+        questionStartedAt: Date.now(),
+      });
+      return null;
+    }
+
+    // 3. 全問終了 → セッション完了
     set({ isSubmitting: true });
     try {
       const now = Date.now();

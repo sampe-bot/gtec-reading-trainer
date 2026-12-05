@@ -3,23 +3,34 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { db } from '@/db/database';
 import { studyLogRepository, studySessionRepository } from '@/db/repositories';
 import { createSeededRng } from '@/lib/shuffle';
-import { useQuizStore } from '@/stores/useQuizStore';
-import type { Question } from '@/types/domain';
+import { getOverallQuestionIndex, useQuizStore } from '@/stores/useQuizStore';
+import type { Passage, Question } from '@/types/domain';
 
-function makeQuestion(id: string, qNo: number, answer: Question['answer'] = 'A'): Question {
+function makeQuestion(overrides: Partial<Question> = {}): Question {
   return {
-    id,
+    id: 'S01-Q01',
     setNo: 1,
-    qNo,
+    qNo: 1,
     type: 'single_blank',
     category: 'Vocabulary',
     passageIds: [],
-    question: `Question ${id} ____.`,
+    question: 'Question ____.',
     choices: { A: 'alpha', B: 'beta', C: 'gamma', D: 'delta' },
-    answer,
+    answer: 'A',
     translation: '訳文',
     explanation: '解説',
     evidences: [],
+    ...overrides,
+  };
+}
+
+function makePassage(passageId: string): Passage {
+  return {
+    passageId,
+    docType: 'email',
+    title: `Title ${passageId}`,
+    content: `Content ${passageId}`,
+    translation: `訳 ${passageId}`,
   };
 }
 
@@ -42,8 +53,8 @@ beforeEach(async () => {
 
 describe('useQuizStore', () => {
   it('選択肢シャッフルをセッション開始時に固定し、元のChoiceKeyで逐次保存して完了できる', async () => {
-    const q1 = makeQuestion('S01-Q01', 1, 'B');
-    const q2 = makeQuestion('S01-Q02', 2, 'D');
+    const q1 = makeQuestion({ id: 'S01-Q01', qNo: 1, answer: 'B' });
+    const q2 = makeQuestion({ id: 'S01-Q02', qNo: 2, answer: 'D' });
 
     const sessionId = await useQuizStore.getState().startSession({
       mode: 'set',
@@ -71,7 +82,7 @@ describe('useQuizStore', () => {
     expect(midLogs[0]?.isCorrect).toBe(true);
 
     // 次の問題へ移動（まだ完了しないので null）
-    const nextRes = await useQuizStore.getState().nextUnit();
+    const nextRes = await useQuizStore.getState().nextQuestion();
     expect(nextRes).toBeNull();
     expect(useQuizStore.getState().currentUnitIndex).toBe(1);
 
@@ -79,8 +90,8 @@ describe('useQuizStore', () => {
     await useQuizStore.getState().submitAnswer('S01-Q02', 'A');
     expect(useQuizStore.getState().answers['S01-Q02']?.isCorrect).toBe(false);
 
-    // 最後の問題で nextUnit() を呼ぶとセッション完了し sessionId が返る
-    const completedId = await useQuizStore.getState().nextUnit();
+    // 最後の問題で nextQuestion() を呼ぶとセッション完了し sessionId が返る
+    const completedId = await useQuizStore.getState().nextQuestion();
     expect(completedId).toBe(sessionId);
     expect(useQuizStore.getState().status).toBe('completed');
 
@@ -90,9 +101,73 @@ describe('useQuizStore', () => {
     expect(savedSession?.totalQuestions).toBe(2);
   });
 
+  it('複数設問を持つ長文ユニット内を順番に進み、ユニット跨ぎで完了できる', async () => {
+    const q1 = makeQuestion({
+      id: 'S01-Q04',
+      qNo: 4,
+      type: 'single_passage',
+      passageIds: ['P001'],
+      answer: 'B',
+    });
+    const q2 = makeQuestion({
+      id: 'S01-Q05',
+      qNo: 5,
+      type: 'single_passage',
+      passageIds: ['P001'],
+      answer: 'C',
+    });
+    const q3 = makeQuestion({
+      id: 'S01-Q06',
+      qNo: 6,
+      type: 'single_blank',
+      passageIds: [],
+      answer: 'A',
+    });
+
+    const sessionId = await useQuizStore.getState().startSession({
+      mode: 'set',
+      title: 'Set 1',
+      setNo: 1,
+      questions: [q1, q2, q3],
+      passages: [makePassage('P001')],
+      shuffleChoices: false,
+    });
+
+    // P001ユニット（2問）＋短文ユニット（1問）＝2ユニット、全3問
+    expect(useQuizStore.getState().units).toHaveLength(2);
+    expect(useQuizStore.getState().totalQuestions).toBe(3);
+
+    // Unit 0 - Q0 (S01-Q04)
+    await useQuizStore.getState().submitAnswer('S01-Q04', 'B');
+    expect(await useQuizStore.getState().nextQuestion()).toBeNull();
+    expect(useQuizStore.getState().currentUnitIndex).toBe(0);
+    expect(useQuizStore.getState().currentQuestionIndex).toBe(1);
+    expect(
+      getOverallQuestionIndex(
+        useQuizStore.getState().units,
+        useQuizStore.getState().currentUnitIndex,
+        useQuizStore.getState().currentQuestionIndex
+      )
+    ).toBe(1);
+
+    // Unit 0 - Q1 (S01-Q05)
+    await useQuizStore.getState().submitAnswer('S01-Q05', 'C');
+    expect(await useQuizStore.getState().nextQuestion()).toBeNull();
+    expect(useQuizStore.getState().currentUnitIndex).toBe(1);
+    expect(useQuizStore.getState().currentQuestionIndex).toBe(0);
+
+    // Unit 1 - Q0 (S01-Q06)
+    await useQuizStore.getState().submitAnswer('S01-Q06', 'A');
+    expect(await useQuizStore.getState().nextQuestion()).toBe(sessionId);
+
+    const saved = await studySessionRepository.getById(sessionId);
+    expect(saved?.correctCount).toBe(3);
+    expect(saved?.totalQuestions).toBe(3);
+  });
+
   it('途中終了（abandonSession）で abandoned として保存され、ストアがリセットされる', async () => {
-    const q1 = makeQuestion('S01-Q01', 1, 'A');
-    const q2 = makeQuestion('S01-Q02', 2, 'C');
+    const q1 = makeQuestion({ id: 'S01-Q01', qNo: 1, answer: 'A' });
+    const q2 = makeQuestion({ id: 'S01-Q02', qNo: 2, answer: 'C' });
 
     const sessionId = await useQuizStore.getState().startSession({
       mode: 'set',
