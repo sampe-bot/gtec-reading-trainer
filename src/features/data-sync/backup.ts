@@ -4,6 +4,8 @@ import {
   CHOICE_KEYS,
   DOC_TYPES,
   QUESTION_TYPES,
+  STUDY_SESSION_MODES,
+  STUDY_SESSION_STATUSES,
   type Bookmark,
   type Passage,
   type Question,
@@ -58,12 +60,15 @@ const studyLogSchema: z.ZodType<StudyLog> = z.object({
 
 const studySessionSchema: z.ZodType<StudySession> = z.object({
   sessionId: z.string().min(1),
-  mode: z.enum(['set', 'review_wrong', 'bookmark', 'category']),
+  mode: z.enum(STUDY_SESSION_MODES),
+  status: z.enum(STUDY_SESSION_STATUSES),
   setNo: z.number().int().positive().optional(),
+  category: z.string().min(1).optional(),
   totalQuestions: z.number().int().nonnegative(),
   correctCount: z.number().int().nonnegative(),
   elapsedMs: z.number().nonnegative(),
-  completedAt: z.number().int().nonnegative(),
+  startedAt: z.number().int().nonnegative(),
+  completedAt: z.number().int().nonnegative().optional(),
 });
 
 const bookmarkSchema: z.ZodType<Bookmark> = z.object({

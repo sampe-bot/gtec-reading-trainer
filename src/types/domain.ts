@@ -56,14 +56,25 @@ export interface StudyLog {
   answeredAt: number;      // Unix timestamp
 }
 
+export const STUDY_SESSION_MODES = ['set', 'review_wrong', 'bookmark', 'category'] as const;
+export type StudySessionMode = (typeof STUDY_SESSION_MODES)[number];
+
+export const STUDY_SESSION_STATUSES = ['in_progress', 'completed', 'abandoned'] as const;
+export type StudySessionStatus = (typeof STUDY_SESSION_STATUSES)[number];
+
+export const CLEAR_ACCURACY_THRESHOLD = 0.95;
+
 export interface StudySession {
   sessionId: string;       // 主キー (crypto.randomUUID())
-  mode: 'set' | 'review_wrong' | 'bookmark' | 'category';
+  mode: StudySessionMode;
+  status: StudySessionStatus;
   setNo?: number;          // mode === 'set' のときに設定
+  category?: string;       // mode === 'category' のときに設定
   totalQuestions: number;
   correctCount: number;
   elapsedMs: number;
-  completedAt: number;
+  startedAt: number;       // Unix timestamp
+  completedAt?: number;    // status === 'completed' のときに設定
 }
 
 export interface Bookmark {

@@ -14,7 +14,7 @@ class GtecDatabase extends Dexie {
       questions: 'id, setNo, type, category, [setNo+qNo], *passageIds',
       passages: 'passageId, docType',
       studyLogs: '++id, sessionId, questionId, answeredAt, [questionId+answeredAt]',
-      studySessions: 'sessionId, mode, setNo, completedAt, [setNo+completedAt]',
+      studySessions: 'sessionId, mode, status, setNo, startedAt, completedAt, [setNo+completedAt]',
       bookmarks: 'questionId, createdAt',
     });
   }

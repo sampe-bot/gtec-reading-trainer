@@ -51,10 +51,12 @@ function createValidPayload(): BackupPayload {
         {
           sessionId: 'sess-001',
           mode: 'set',
+          status: 'completed',
           setNo: 1,
           totalQuestions: 1,
           correctCount: 1,
           elapsedMs: 4200,
+          startedAt: 1796479195800,
           completedAt: 1796479200000,
         },
       ],
