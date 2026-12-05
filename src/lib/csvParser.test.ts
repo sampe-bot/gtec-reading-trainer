@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import samplePassagesCsv from '../../fixtures/passages.sample.csv?raw';
+import sampleQuestionsCsv from '../../fixtures/questions.sample.csv?raw';
 import { parseCsvText } from '@/lib/csvParser';
 import { parseEvidences, parsePassageIds } from '@/schemas/csvSchema';
 
@@ -243,5 +245,41 @@ describe('複合フィールドパーサー', () => {
       { passageId: 'P001', quote: 'first' },
       { passageId: 'P002', quote: 'line1\nline2' },
     ]);
+  });
+});
+
+describe('fixtures サンプルCSVの整合性', () => {
+  it('passages.sample.csv と questions.sample.csv がエラーなしでパースでき、参照整合性も満たす', () => {
+    const passagesResult = parseCsvText(samplePassagesCsv);
+    const questionsResult = parseCsvText(sampleQuestionsCsv);
+
+    expect(passagesResult.kind).toBe('passages');
+    if (passagesResult.kind !== 'passages') return;
+    expect(passagesResult.errors).toEqual([]);
+    expect(passagesResult.rows.length).toBeGreaterThanOrEqual(3);
+
+    expect(questionsResult.kind).toBe('questions');
+    if (questionsResult.kind !== 'questions') return;
+    expect(questionsResult.errors).toEqual([]);
+    expect(questionsResult.rows.length).toBeGreaterThanOrEqual(8);
+
+    // 4種類すべての問題タイプが含まれていること
+    const types = new Set(questionsResult.rows.map((q) => q.type));
+    expect(types).toEqual(
+      new Set(['single_blank', 'single_passage', 'multi_passage', 'passage_blank'])
+    );
+
+    // 全 passageIds と evidence.passageId が passages.sample.csv に存在すること
+    const passageIds = new Set(passagesResult.rows.map((p) => p.passageId));
+    for (const q of questionsResult.rows) {
+      for (const pid of q.passageIds) {
+        expect(passageIds.has(pid)).toBe(true);
+      }
+      for (const ev of q.evidences) {
+        if (ev.passageId) {
+          expect(passageIds.has(ev.passageId)).toBe(true);
+        }
+      }
+    }
   });
 });

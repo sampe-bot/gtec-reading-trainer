@@ -2,10 +2,10 @@ import { BookOpen, Database, Home, Trophy } from 'lucide-react';
 import { NavLink, Outlet } from 'react-router-dom';
 
 const NAV_ITEMS = [
-  { to: '/', label: 'ホーム', icon: Home, end: true },
-  { to: '/quiz', label: '演習', icon: BookOpen, end: false },
-  { to: '/result', label: '結果', icon: Trophy, end: false },
-  { to: '/data-sync', label: 'データ管理', icon: Database, end: false },
+  { to: '/', label: 'Home', icon: Home, end: true },
+  { to: '/quiz', label: 'Practice', icon: BookOpen, end: false },
+  { to: '/result', label: 'Results', icon: Trophy, end: false },
+  { to: '/data-sync', label: 'Data Sync', icon: Database, end: false },
 ] as const;
 
 export function AppShell() {
@@ -17,7 +17,7 @@ export function AppShell() {
             GTEC Business Reading
           </NavLink>
 
-          <nav aria-label="メインナビゲーション" className="hidden gap-1 sm:flex">
+          <nav aria-label="Main navigation" className="hidden gap-1 sm:flex">
             {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
               <NavLink
                 key={to}
@@ -44,7 +44,7 @@ export function AppShell() {
       </main>
 
       <nav
-        aria-label="モバイルナビゲーション"
+        aria-label="Mobile navigation"
         className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-4 border-t border-slate-200 bg-white sm:hidden"
       >
         {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (

@@ -13,6 +13,7 @@ function App() {
           <Route index element={<DashboardPage />} />
           <Route path="quiz" element={<QuizSessionPage />} />
           <Route path="result" element={<ResultPage />} />
+          <Route path="result/:sessionId" element={<ResultPage />} />
           <Route path="data-sync" element={<DataSyncPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
